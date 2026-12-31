@@ -10,11 +10,11 @@ import Footer from "@/components/Footer";
 import WhatsAppFAB from "@/components/WhatsAppFAB";
 import { SITE_CONFIG } from "@/lib/siteConfig";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
-import type { PaperRecord } from "@/lib/types";
+import type { PublishedPaperPublic } from "@/lib/types";
 
 function ArchivesInner() {
   const searchParams = useSearchParams();
-  const [papers, setPapers] = useState<PaperRecord[]>([]);
+  const [papers, setPapers] = useState<PublishedPaperPublic[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,15 +38,10 @@ function ArchivesInner() {
           return;
         }
 
-        const { data, error: queryErr } = await supabase
-          .from("papers")
-          .select("*")
-          .eq("status", "published")
-          .order("published_date", { ascending: false, nullsFirst: false })
-          .order("created_at", { ascending: false });
+        const { data, error: queryErr } = await supabase.rpc("get_published_papers");
 
         if (queryErr) throw new Error(queryErr.message);
-        setPapers((data || []) as PaperRecord[]);
+        setPapers((data || []) as PublishedPaperPublic[]);
       } catch (err) {
         console.error(err);
         setError(err instanceof Error ? err.message : "Failed to load published archive.");
@@ -188,8 +183,8 @@ function ArchivesInner() {
                       </h2>
                       <p className="text-xs text-gray-600 font-medium mb-3">
                         Authors:{" "}
-                        {Array.isArray(paper.authors) && paper.authors.length > 0
-                          ? paper.authors.map((a) => a.name).filter(Boolean).join(", ")
+                        {Array.isArray(paper.author_names) && paper.author_names.length > 0
+                          ? paper.author_names.join(", ")
                           : paper.primary_author_name}
                         {paper.primary_institution ? ` — ${paper.primary_institution}` : ""}
                       </p>

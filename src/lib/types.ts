@@ -55,6 +55,26 @@ export interface PaperRecord {
   updated_at: string;
 }
 
+export interface PublishedPaperPublic {
+  id: string;
+  tracking_id: string;
+  publication_number: string | null;
+  title: string;
+  abstract: string;
+  keywords: string;
+  research_type: string;
+  research_area: string;
+  author_names: string[];
+  primary_author_name: string;
+  primary_institution: string | null;
+  volume: string | null;
+  issue: string | null;
+  published_date: string | null;
+  published_pdf_url: string | null;
+  certificate_pdf_url: string | null;
+  created_at: string;
+}
+
 export interface PaperStatusPublic {
   tracking_id: string;
   publication_number: string | null;

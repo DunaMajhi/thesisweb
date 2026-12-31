@@ -146,7 +146,67 @@ $$;
 
 grant execute on function public.get_paper_status(text) to anon, authenticated;
 
--- 6. Row Level Security (RLS)
+-- 5b. Safe public Archives RPC (returns ONLY public fields for published papers,
+--     so author emails, phones, and addresses are NEVER exposed publicly!)
+create or replace function public.get_published_papers()
+returns table (
+  id uuid,
+  tracking_id text,
+  publication_number text,
+  title text,
+  abstract text,
+  keywords text,
+  research_type text,
+  research_area text,
+  author_names text[],
+  primary_author_name text,
+  primary_institution text,
+  volume text,
+  issue text,
+  published_date date,
+  published_pdf_url text,
+  certificate_pdf_url text,
+  created_at timestamptz
+)
+language sql
+security definer
+set search_path = public
+as $$
+  select
+    p.id,
+    p.tracking_id,
+    p.publication_number,
+    p.title,
+    p.abstract,
+    p.keywords,
+    p.research_type,
+    p.research_area,
+    array(
+      select nullif(trim(elem->>'name'), '')
+      from jsonb_array_elements(coalesce(p.authors, '[]'::jsonb)) as elem
+      where nullif(trim(elem->>'name'), '') is not null
+    ) as author_names,
+    p.primary_author_name,
+    p.primary_institution,
+    p.volume,
+    p.issue,
+    p.published_date,
+    p.published_pdf_url,
+    p.certificate_pdf_url,
+    p.created_at
+  from public.papers p
+  where p.status = 'published'
+  order by p.published_date desc nulls last, p.created_at desc;
+$$;
+
+grant execute on function public.get_published_papers() to anon, authenticated;
+
+-- 6. Explicit Role Grants + Row Level Security (RLS)
+grant usage on schema public to anon, authenticated;
+grant insert on table public.papers to anon;
+grant select, insert, update, delete on table public.papers to authenticated;
+grant usage, select on sequence public.aijmr_paper_seq to anon, authenticated;
+
 alter table public.papers enable row level security;
 
 -- Anyone (authors) can submit a new paper
@@ -156,12 +216,8 @@ create policy "Allow public paper submission"
   to anon, authenticated
   with check (status = 'submitted');
 
--- Anyone can browse PUBLISHED papers in public Archives / Search
+-- Public read of published papers is handled safely via get_published_papers() RPC
 drop policy if exists "Allow public read published papers" on public.papers;
-create policy "Allow public read published papers"
-  on public.papers for select
-  to anon, authenticated
-  using (status = 'published');
 
 -- Authenticated Admin users can view ALL papers
 drop policy if exists "Admin full read" on public.papers;

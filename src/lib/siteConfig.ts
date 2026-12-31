@@ -9,11 +9,11 @@ export const SITE_CONFIG = {
 
 
 
-  email: "editor@aijmr.org",
-  phoneDisplay: "+91 12345 67890",
-  whatsappNumber: "911234567890", // digits only, with country code
-  addressLine1: "AIJMR Publications, Research Center,",
-  addressLine2: "New Delhi – 110001, India",
+  email: "arvindyadav25778@gmail.com",
+  phoneDisplay: "+91 98279 71759",
+  whatsappNumber: "919827971759", // digits only, with country code
+  addressLine1: "Bilaspur,",
+  addressLine2: "Chhatisgarh – 495009, India",
 
 
 
