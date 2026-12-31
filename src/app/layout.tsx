@@ -1,25 +1,30 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#c0392b",
+  themeColor: "#0b3370",
 };
 
 export const metadata: Metadata = {
-  title: "IJVRA – International Journal of Vedic Research and Arts | UGC CARE Listed",
-  description:
-    "IJVRA is a UGC CARE Group-I listed, peer-reviewed, double-blind refereed international journal. Submit your research paper at just ₹599. Fast publication within 7 days.",
+  title: `${SITE_CONFIG.shortName} – ${SITE_CONFIG.fullName}`,
+  description: `${SITE_CONFIG.fullName} (${SITE_CONFIG.shortName}) — ${SITE_CONFIG.tagline}. Peer-reviewed, refereed multidisciplinary international journal. Submit your paper via Docs form, get Email/WhatsApp updates, and receive watermarked published papers with unique publication numbers.`,
   keywords: [
-    "UGC CARE journal",
+    "AIJMR",
+    "Arvika International Journal",
+    "Multidisciplinary Research",
+    "Research for Better Education",
     "peer reviewed journal",
-    "IJVRA",
-    "international journal",
-    "vedic research",
     "paper submission",
-    "low cost publication",
+    "academic journal",
+    "UGC CARE",
   ],
+  icons: {
+    icon: SITE_CONFIG.logoPath,
+    apple: SITE_CONFIG.logoPath,
+  },
 };
 
 export default function RootLayout({

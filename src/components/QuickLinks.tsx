@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_CONFIG, buildMailtoUrl, buildWhatsAppUrl } from "@/lib/siteConfig";
 
 const quickLinks = [
   {
@@ -8,9 +9,61 @@ const quickLinks = [
       </svg>
     ),
     title: "Submit Paper",
-    desc: "Submit your research manuscript online",
+    desc: "Upload via .DOC/.DOCX Docs Form",
     href: "/submit",
     badge: "Open",
+    external: false,
+  },
+  {
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+    ),
+    title: "Watermark & Paper No.",
+    desc: "Stamp published PDF with AIJMR no.",
+    href: "/watermark",
+    badge: "New",
+    external: false,
+  },
+  {
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+      </svg>
+    ),
+    title: "Google Docs Form",
+    desc: "Alternate document submission link",
+    href: SITE_CONFIG.googleFormUrl,
+    badge: "Form",
+    external: true,
+  },
+  {
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+      </svg>
+    ),
+    title: "WhatsApp Corrections",
+    desc: "Info & error reporting on WhatsApp",
+    href: buildWhatsAppUrl(`Hello ${SITE_CONFIG.shortName}, I want to share journal info / corrections (गलतियाँ).`),
+    badge: "Chat",
+    external: true,
+  },
+  {
+    icon: (
+      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+      </svg>
+    ),
+    title: "Email Editorial",
+    desc: "Send updates & corrections via Email",
+    href: buildMailtoUrl(
+      `Journal Inquiry / Correction – ${SITE_CONFIG.shortName}`,
+      `Hello ${SITE_CONFIG.shortName} Editorial Team,\n\nPaper ID / Number:\nDetails / Correction:\n`
+    ),
+    badge: null,
+    external: true,
   },
   {
     icon: (
@@ -19,9 +72,10 @@ const quickLinks = [
       </svg>
     ),
     title: "UGC Care",
-    desc: "View our UGC CARE listing details",
-    href: "#ugc",
+    desc: "View our quality & ethics standards",
+    href: "#about",
     badge: "Listed",
+    external: false,
   },
   {
     icon: (
@@ -31,8 +85,9 @@ const quickLinks = [
     ),
     title: "Publication Guidelines",
     desc: "Author instructions and formatting",
-    href: "#guidelines",
+    href: "#procedure",
     badge: null,
+    external: false,
   },
   {
     icon: (
@@ -42,8 +97,9 @@ const quickLinks = [
     ),
     title: "Call for Paper",
     desc: "Current issue submissions open",
-    href: "#cfp",
-    badge: "2024",
+    href: "/submit",
+    badge: SITE_CONFIG.year,
+    external: false,
   },
   {
     icon: (
@@ -53,30 +109,9 @@ const quickLinks = [
     ),
     title: "Impact Factor",
     desc: "Journal metrics and rankings",
-    href: "#impact",
+    href: "#about",
     badge: "7.82",
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg>
-    ),
-    title: "Check Paper Status",
-    desc: "Track your submission progress",
-    href: "#status",
-    badge: null,
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-      </svg>
-    ),
-    title: "Pay Fees",
-    desc: "Secure online payment gateway",
-    href: "#pay",
-    badge: null,
+    external: false,
   },
   {
     icon: (
@@ -87,7 +122,8 @@ const quickLinks = [
     title: "Publication Charges",
     desc: "Transparent fee structure",
     href: "#charges",
-    badge: "₹599",
+    badge: SITE_CONFIG.indianFee,
+    external: false,
   },
   {
     icon: (
@@ -97,30 +133,9 @@ const quickLinks = [
     ),
     title: "Join RMS",
     desc: "Become a reviewer or member",
-    href: "#rms",
+    href: "#contact",
     badge: null,
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-      </svg>
-    ),
-    title: "Sample Format",
-    desc: "Download manuscript template",
-    href: "#sample",
-    badge: "DOC",
-  },
-  {
-    icon: (
-      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    ),
-    title: "Conference",
-    desc: "Upcoming academic conferences",
-    href: "#conference",
-    badge: "2024",
+    external: false,
   },
   {
     icon: (
@@ -132,6 +147,7 @@ const quickLinks = [
     desc: "Browse past volumes and issues",
     href: "#archives",
     badge: null,
+    external: false,
   },
 ];
 
@@ -139,34 +155,54 @@ export default function QuickLinks() {
   return (
     <section className="py-8" id="quick-links">
       <div className="mb-6">
-        <h2 className="section-title text-2xl font-bold text-gray-800">Quick Links</h2>
-        <p className="text-gray-500 text-sm mt-3">Everything you need in one place</p>
+        <h2 className="section-title text-2xl font-bold text-[#07214a]">Quick Links</h2>
+        <p className="text-gray-500 text-sm mt-3">Everything you need for {SITE_CONFIG.shortName} submission &amp; publication</p>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        {quickLinks.map((link, i) => (
-          <a
-            key={i}
-            href={link.href}
-            className="quick-link-card group relative bg-white border border-gray-200 rounded-xl p-5 flex flex-col items-center text-center gap-3 cursor-pointer"
-          >
-            {link.badge && (
-              <span className="absolute top-2 right-2 bg-[#c0392b] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                {link.badge}
-              </span>
-            )}
-            <div className="quick-link-icon w-14 h-14 rounded-full bg-red-50 border border-red-100 text-[#c0392b] flex items-center justify-center transition-all duration-200">
-              {link.icon}
-            </div>
-            <div>
-              <p className="font-semibold text-gray-800 text-sm leading-tight group-hover:text-[#c0392b] transition-colors">
-                {link.title}
-              </p>
-              <p className="text-xs text-gray-400 mt-1 leading-snug">{link.desc}</p>
-            </div>
-          </a>
-        ))}
+        {quickLinks.map((link, i) => {
+          const cardContent = (
+            <>
+              {link.badge && (
+                <span className="absolute top-2 right-2 bg-[#d49a1a] text-[#07214a] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  {link.badge}
+                </span>
+              )}
+              <div className="quick-link-icon w-14 h-14 rounded-full bg-blue-50 border border-blue-100 text-[#0b3370] flex items-center justify-center transition-all duration-200">
+                {link.icon}
+              </div>
+              <div>
+                <p className="font-semibold text-gray-800 text-sm leading-tight group-hover:text-[#0b3370] transition-colors">
+                  {link.title}
+                </p>
+                <p className="text-xs text-gray-500 mt-1 leading-snug">{link.desc}</p>
+              </div>
+            </>
+          );
+
+          const className =
+            "quick-link-card group relative bg-white border border-gray-200 rounded-xl p-5 flex flex-col items-center text-center gap-3 cursor-pointer";
+
+          if (link.external) {
+            return (
+              <a
+                key={i}
+                href={link.href}
+                target={link.href.startsWith("mailto:") ? undefined : "_blank"}
+                rel={link.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                className={className}
+              >
+                {cardContent}
+              </a>
+            );
+          }
+
+          return (
+            <Link key={i} href={link.href} className={className}>
+              {cardContent}
+            </Link>
+          );
+        })}
       </div>
     </section>
   );
 }
-

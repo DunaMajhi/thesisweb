@@ -22,28 +22,20 @@ export default function HomePage() {
       <HighlightStrip />
 
       {/* ── Main 2-column layout ── */}
-      <main className="bg-gray-50 min-h-screen">
+      <main className="bg-[#f4f6f9] min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-8">
             {/* ══ LEFT / MAIN COLUMN ══ */}
             <div className="min-w-0">
-              {/* UGC Info Card */}
               <UGCInfoCard />
-
-              {/* Quick Links (12-card 3×4 grid) */}
               <QuickLinks />
-
-              {/* Publication Procedure */}
               <PublicationProcedure />
-
-              {/* Publication Charges */}
               <PublicationCharges />
             </div>
 
             {/* ══ RIGHT / SIDEBAR ══ */}
             <div className="mt-8 lg:mt-0">
-              {/* Sticky on large screens */}
-              <div className="lg:sticky lg:top-20">
+              <div className="lg:sticky lg:top-24">
                 <Sidebar />
               </div>
             </div>

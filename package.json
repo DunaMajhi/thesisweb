@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "next": "^15.3.6",
+    "pdf-lib": "^1.17.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"
   },

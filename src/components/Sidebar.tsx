@@ -1,45 +1,53 @@
 import Link from "next/link";
+import { SITE_CONFIG, buildMailtoUrl, buildWhatsAppUrl } from "@/lib/siteConfig";
 
 const importantLinks = [
-  "UGC CARE List",
-  "ISSN Portal",
-  "Crossref DOI",
-  "Google Scholar",
-  "Research Gate",
-  "Academia.edu",
-  "NAAS Rating",
-  "Plagiarism Policy",
+  { label: "Submit Paper (Docs Form)", href: "/submit" },
+  { label: "Watermark & Paper No. Tool", href: "/watermark" },
+  { label: "Google Docs Form", href: SITE_CONFIG.googleFormUrl, external: true },
+  { label: "UGC CARE Info", href: "/#about" },
+  { label: "Publication Procedure", href: "/#procedure" },
+  { label: "Publication Charges", href: "/#charges" },
+  { label: "Editorial Contact", href: "/#contact" },
 ];
 
 const indexingLogos = [
-  { name: "Google Scholar", abbr: "GS", color: "bg-blue-100 text-blue-700" },
-  { name: "Crossref", abbr: "CR", color: "bg-green-100 text-green-700" },
-  { name: "ResearchGate", abbr: "RG", color: "bg-teal-100 text-teal-700" },
-  { name: "EBSCO", abbr: "EB", color: "bg-purple-100 text-purple-700" },
-  { name: "DOAJ", abbr: "DO", color: "bg-orange-100 text-orange-700" },
-  { name: "Scopus", abbr: "SC", color: "bg-indigo-100 text-indigo-700" },
+  { name: "Google Scholar", abbr: "GS", color: "bg-blue-50 text-[#0b3370] border border-blue-100" },
+  { name: "Crossref", abbr: "CR", color: "bg-emerald-50 text-emerald-700 border border-emerald-100" },
+  { name: "ResearchGate", abbr: "RG", color: "bg-teal-50 text-teal-700 border border-teal-100" },
+  { name: "EBSCO", abbr: "EB", color: "bg-slate-100 text-slate-700 border border-slate-200" },
+  { name: "DOAJ", abbr: "DO", color: "bg-amber-50 text-amber-700 border border-amber-100" },
+  { name: "Scopus", abbr: "SC", color: "bg-indigo-50 text-indigo-700 border border-indigo-100" },
 ];
 
 const metaTags = [
-  "ISSN: 2394-1820",
-  "E-ISSN: 2394-1839",
-  "Vol. 11, Issue 4",
-  "Oct–Nov 2024",
+  `ISSN: ${SITE_CONFIG.issn}`,
+  `E-ISSN: ${SITE_CONFIG.eIssn}`,
+  `${SITE_CONFIG.volume}, ${SITE_CONFIG.issue}`,
+  SITE_CONFIG.issuePeriod,
   "Frequency: Bi-Monthly",
   "Language: English",
-  "Publisher: IJVRA Pub.",
+  `Publisher: ${SITE_CONFIG.shortName} Pub.`,
   "Country: India",
   "Discipline: Multidisciplinary",
   "Open Access",
 ];
 
 export default function Sidebar() {
+  const waCorrectionUrl = buildWhatsAppUrl(
+    `Hello ${SITE_CONFIG.shortName} Team, I want journal info / to report a correction (गलतियाँ) for my paper.`
+  );
+  const emailCorrectionUrl = buildMailtoUrl(
+    `Journal Info / Correction – ${SITE_CONFIG.shortName}`,
+    `Hello ${SITE_CONFIG.shortName} Team,\n\nPaper ID / Publication Number:\nQuery or Correction Details:\n`
+  );
+
   return (
     <aside className="space-y-6">
       {/* Search Paper Widget */}
       <div className="sidebar-widget bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-        <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <svg className="w-5 h-5 text-[#c0392b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <h3 className="font-bold text-[#07214a] mb-4 flex items-center gap-2">
+          <svg className="w-5 h-5 text-[#0b3370]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           Search Paper
@@ -47,14 +55,14 @@ export default function Sidebar() {
         <div className="space-y-3">
           <input
             type="text"
-            placeholder="Enter title / author / keyword…"
-            className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#c0392b] focus:ring-1 focus:ring-[#c0392b] transition-colors"
+            placeholder="Title / Author / Paper No.…"
+            className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#0b3370] focus:ring-1 focus:ring-[#0b3370] transition-colors"
           />
-          <select className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#c0392b] transition-colors bg-white">
+          <select className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#0b3370] transition-colors bg-white">
             <option>All Issues</option>
-            <option>Vol. 11 (2024)</option>
-            <option>Vol. 10 (2023)</option>
-            <option>Vol. 9 (2022)</option>
+            <option>Vol. 11 (2026)</option>
+            <option>Vol. 10 (2025)</option>
+            <option>Vol. 9 (2024)</option>
           </select>
           <button className="btn-primary w-full py-2.5 rounded-lg text-white text-sm font-semibold flex items-center justify-center gap-2">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -66,55 +74,108 @@ export default function Sidebar() {
       </div>
 
       {/* Call for Paper Widget */}
-      <div className="sidebar-widget bg-gradient-to-br from-[#c0392b] to-[#e74c3c] rounded-xl p-5 shadow-sm text-white">
+      <div className="sidebar-widget bg-gradient-to-br from-[#07214a] via-[#0b3370] to-[#165a9d] rounded-xl p-5 shadow-sm text-white">
         <div className="flex items-center gap-2 mb-3">
-          <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-          <h3 className="font-bold text-sm uppercase tracking-wide">Call for Paper</h3>
+          <div className="w-2 h-2 bg-[#f2be38] rounded-full animate-pulse" />
+          <h3 className="font-bold text-sm uppercase tracking-wide text-[#f2be38]">Call for Paper</h3>
         </div>
-        <p className="text-xs text-red-100 mb-1 font-semibold">Volume 11 | Issue 5</p>
-        <p className="text-xs text-red-100 mb-4">November – December 2024</p>
-        <div className="bg-white bg-opacity-20 rounded-lg p-3 mb-4 space-y-1.5">
+        <p className="text-xs text-blue-50 mb-1 font-semibold">
+          {SITE_CONFIG.volume} | {SITE_CONFIG.issue}
+        </p>
+        <p className="text-xs text-blue-200 mb-4">{SITE_CONFIG.issuePeriod}</p>
+        <div className="bg-white/15 rounded-lg p-3 mb-4 space-y-1.5 backdrop-blur-sm">
           <div className="flex justify-between text-xs">
-            <span className="text-red-100">Submission Deadline</span>
-            <span className="font-bold">25 Nov 2024</span>
+            <span className="text-blue-100">Submission Mode</span>
+            <span className="font-bold text-white">Docs Form</span>
           </div>
           <div className="flex justify-between text-xs">
-            <span className="text-red-100">Review Completion</span>
-            <span className="font-bold">Within 5 Days</span>
+            <span className="text-blue-100">Updates &amp; Corrections</span>
+            <span className="font-bold text-white">Email / WhatsApp</span>
           </div>
           <div className="flex justify-between text-xs">
-            <span className="text-red-100">Publication</span>
-            <span className="font-bold">30 Nov 2024</span>
+            <span className="text-blue-100">Post-Publish</span>
+            <span className="font-bold text-[#f2be38]">Watermark &amp; No.</span>
           </div>
         </div>
-        <Link
-          href="/submit"
-          className="block w-full bg-white text-[#c0392b] text-center py-2.5 rounded-lg text-sm font-bold hover:bg-red-50 transition-colors"
-        >
-          Submit Paper Now →
-        </Link>
+        <div className="space-y-2">
+          <Link
+            href="/submit"
+            className="block w-full bg-[#d49a1a] hover:bg-[#e8b42a] text-[#07214a] text-center py-2.5 rounded-lg text-sm font-bold transition-colors"
+          >
+            Submit Paper Now →
+          </Link>
+          <Link
+            href="/watermark"
+            className="block w-full bg-white/15 hover:bg-white/25 text-white text-center py-2 rounded-lg text-xs font-semibold transition-colors"
+          >
+            Watermark &amp; Paper No. Tool
+          </Link>
+        </div>
+      </div>
+
+      {/* Info & Corrections via Email / WhatsApp Widget */}
+      <div className="sidebar-widget bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <h3 className="font-bold text-[#07214a] mb-2 text-sm flex items-center gap-2">
+          <svg className="w-4 h-4 text-[#2f8a4b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+          Journal Info &amp; Corrections
+        </h3>
+        <p className="text-xs text-gray-500 mb-3 leading-relaxed">
+          Need journal details or spotted a mistake (गलतियाँ)? Contact the editorial desk directly:
+        </p>
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href={waCorrectionUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="py-2 rounded-lg bg-[#2f8a4b] hover:bg-[#236d3a] text-white text-xs font-semibold text-center transition-colors"
+          >
+            WhatsApp
+          </a>
+          <a
+            href={emailCorrectionUrl}
+            className="py-2 rounded-lg bg-[#0b3370] hover:bg-[#07214a] text-white text-xs font-semibold text-center transition-colors"
+          >
+            Email Desk
+          </a>
+        </div>
       </div>
 
       {/* Important Links */}
       <div className="sidebar-widget bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-        <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <svg className="w-5 h-5 text-[#c0392b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <h3 className="font-bold text-[#07214a] mb-4 flex items-center gap-2">
+          <svg className="w-5 h-5 text-[#0b3370]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
           </svg>
           Important Links
         </h3>
-        <ul className="space-y-2">
+        <ul className="space-y-1.5">
           {importantLinks.map((link) => (
-            <li key={link}>
-              <a
-                href="#"
-                className="flex items-center gap-2 text-sm text-gray-600 hover:text-[#c0392b] py-1.5 border-b border-gray-50 transition-colors group"
-              >
-                <svg className="w-3.5 h-3.5 text-[#e67e22] flex-shrink-0 group-hover:translate-x-0.5 transition-transform" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                </svg>
-                {link}
-              </a>
+            <li key={link.label}>
+              {link.external ? (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm text-gray-600 hover:text-[#0b3370] py-1.5 border-b border-gray-50 transition-colors group"
+                >
+                  <svg className="w-3.5 h-3.5 text-[#d49a1a] flex-shrink-0 group-hover:translate-x-0.5 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
+                  {link.label}
+                </a>
+              ) : (
+                <Link
+                  href={link.href}
+                  className="flex items-center gap-2 text-sm text-gray-600 hover:text-[#0b3370] py-1.5 border-b border-gray-50 transition-colors group"
+                >
+                  <svg className="w-3.5 h-3.5 text-[#d49a1a] flex-shrink-0 group-hover:translate-x-0.5 transition-transform" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                  </svg>
+                  {link.label}
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -122,11 +183,11 @@ export default function Sidebar() {
 
       {/* Indexing Partners */}
       <div className="sidebar-widget bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-        <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <svg className="w-5 h-5 text-[#c0392b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <h3 className="font-bold text-[#07214a] mb-4 flex items-center gap-2">
+          <svg className="w-5 h-5 text-[#0b3370]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064" />
           </svg>
-          Indexing & Abstracting
+          Indexing &amp; Abstracting
         </h3>
         <div className="grid grid-cols-3 gap-2">
           {indexingLogos.map((logo) => (
@@ -136,7 +197,7 @@ export default function Sidebar() {
               title={logo.name}
             >
               <span className="text-lg font-black">{logo.abbr}</span>
-              <span className="text-[10px] font-medium leading-tight opacity-80">{logo.name}</span>
+              <span className="text-[10px] font-medium leading-tight opacity-85">{logo.name}</span>
             </div>
           ))}
         </div>
@@ -144,8 +205,8 @@ export default function Sidebar() {
 
       {/* About Journal Meta Pills */}
       <div className="sidebar-widget bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-        <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-          <svg className="w-5 h-5 text-[#c0392b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <h3 className="font-bold text-[#07214a] mb-4 flex items-center gap-2">
+          <svg className="w-5 h-5 text-[#0b3370]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           About Journal
@@ -164,4 +225,3 @@ export default function Sidebar() {
     </aside>
   );
 }
-

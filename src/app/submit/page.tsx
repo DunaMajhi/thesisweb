@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import WhatsAppFAB from "@/components/WhatsAppFAB";
+import { SITE_CONFIG, buildMailtoUrl, buildWhatsAppUrl } from "@/lib/siteConfig";
 
 interface AuthorData {
   name: string;
@@ -54,6 +55,7 @@ export default function SubmitPaperPage() {
   const [postalCode, setPostalCode] = useState("");
 
   // Verification & Notes
+  const [notifyVia, setNotifyVia] = useState<"both" | "whatsapp" | "email">("both");
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [referenceCode, setReferenceCode] = useState("");
   const [editorMessage, setEditorMessage] = useState("");
@@ -67,7 +69,6 @@ export default function SubmitPaperPage() {
 
   const fileInputId = useId();
 
-  // Initialize random captcha
   useEffect(() => {
     generateCaptcha();
   }, []);
@@ -92,7 +93,7 @@ export default function SubmitPaperPage() {
     if (selected) {
       const ext = selected.name.split(".").pop()?.toLowerCase();
       if (ext !== "doc" && ext !== "docx") {
-        setFormError("Only MS Word files (.doc or .docx) are allowed for review.");
+        setFormError("Only MS Word files (.doc or .docx) are allowed for submission.");
         return;
       }
       setFile(selected);
@@ -104,7 +105,6 @@ export default function SubmitPaperPage() {
     e.preventDefault();
     setFormError(null);
 
-    // Validation
     if (!paperTitle.trim()) {
       setFormError("Please enter the Paper Title.");
       return;
@@ -134,40 +134,38 @@ export default function SubmitPaperPage() {
       return;
     }
 
-    // Validate Author 1
     const author1 = authors[0];
     if (!author1.name.trim() || !author1.email.trim() || !author1.phone.trim()) {
       setFormError("Please provide Name, Email, and Contact Number for Author 1 (Corresponding Author).");
       return;
     }
 
-    // Validate Address
     if (!addressLine1.trim() || !city.trim() || !state.trim() || !postalCode.trim()) {
       setFormError("Please fill in complete Address of Communication (Line 1, City, State, Postal Code).");
       return;
     }
 
-    // Captcha validation
     if (parseInt(captchaInput, 10) !== captchaNums.a + captchaNums.b) {
       setFormError(`Captcha answer is incorrect! ${captchaNums.a} + ${captchaNums.b} = ? Please try again.`);
       generateCaptcha();
       return;
     }
 
-    // Terms
     if (!termsAccepted) {
-      setFormError("You must accept the terms, copyright declaration and publication ethics.");
+      setFormError("You must accept the terms, copyright declaration, and publication ethics.");
       return;
     }
 
-    // Simulate submission
     setSubmitting(true);
     setTimeout(() => {
       setSubmitting(false);
-      const generatedId = `IJVRA-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const volNum = SITE_CONFIG.volume.replace(/[^0-9]/g, "") || "11";
+      const issNum = (SITE_CONFIG.issue.replace(/[^0-9]/g, "") || "5").padStart(2, "0");
+      const seq = Math.floor(1000 + Math.random() * 9000);
+      const generatedId = `${SITE_CONFIG.shortName}-${SITE_CONFIG.year}-V${volNum}-I${issNum}-${seq}`;
       setSubmittedPaperId(generatedId);
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 1500);
+    }, 900);
   };
 
   const resetForm = () => {
@@ -198,37 +196,72 @@ export default function SubmitPaperPage() {
     generateCaptcha();
   };
 
+  const submissionSummaryText = submittedPaperId
+    ? [
+        `Paper Submission – ${SITE_CONFIG.shortName}`,
+        `Paper Number / ID: ${submittedPaperId}`,
+        `Title: ${paperTitle}`,
+        `Research Area: ${researchArea}`,
+        `Research Type: ${researchType}`,
+        `Author 1: ${authors[0].name} (${authors[0].institution || "N/A"})`,
+        `Contact: ${countryCode} ${authors[0].phone} | ${authors[0].email}`,
+        `Manuscript File: ${file?.name || "Uploaded"}`,
+        `Preferred Updates/Corrections via: ${notifyVia.toUpperCase()}`,
+        editorMessage ? `Note for Editor: ${editorMessage}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : "";
+
+  const waSubmissionUrl = buildWhatsAppUrl(
+    `Hello ${SITE_CONFIG.shortName} Editorial Team,\nI have submitted a paper. Please share journal updates & corrections (गलतियाँ) here:\n\n${submissionSummaryText}`
+  );
+
+  const emailSubmissionUrl = buildMailtoUrl(
+    `New Paper Submission [${submittedPaperId}] – ${SITE_CONFIG.shortName}`,
+    `Hello ${SITE_CONFIG.shortName} Editorial Team,\n\nPlease find my submission details below (I have attached the .doc/.docx manuscript if needed):\n\n${submissionSummaryText}\n\nThank you.`
+  );
+
+  const waCorrectionDirectUrl = buildWhatsAppUrl(
+    `Hello ${SITE_CONFIG.shortName} Team, I want to request journal information or report a correction (गलतियाँ) for my manuscript.`
+  );
+
+  const emailCorrectionDirectUrl = buildMailtoUrl(
+    `Correction / Journal Info – ${SITE_CONFIG.shortName}`,
+    `Hello ${SITE_CONFIG.shortName} Editorial Team,\n\nPaper ID / Number:\nCorrection or Question:\n`
+  );
+
   return (
     <>
       <UtilityBar />
       <Navbar />
 
       {/* Breadcrumb banner */}
-      <section className="bg-gradient-to-r from-[#1a2332] via-[#243348] to-[#1a2332] text-white py-8 border-b border-gray-800">
+      <section className="bg-gradient-to-r from-[#07214a] via-[#0b3370] to-[#165a9d] text-white py-8 border-b border-[#d49a1a]/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">
+              <div className="flex items-center gap-2 text-xs text-blue-200 mb-2">
                 <Link href="/" className="hover:text-white transition-colors">
                   Home
                 </Link>
                 <span>/</span>
-                <span className="text-[#e67e22] font-semibold">Submit Paper</span>
+                <span className="text-[#f2be38] font-semibold">Submit Paper</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                Online Paper Submission Portal
+                Online Paper Submission (Docs Form)
               </h1>
-              <p className="text-sm text-gray-300 mt-1">
-                International Journal of Vedic Research and Arts (IJVRA) • UGC CARE Listed
+              <p className="text-sm text-blue-100 mt-1">
+                {SITE_CONFIG.fullName} ({SITE_CONFIG.shortName}) • {SITE_CONFIG.tagline}
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                Current Issue Submissions Open
+                {SITE_CONFIG.volume}, {SITE_CONFIG.issue} Open
               </span>
-              <span className="px-3 py-1.5 rounded-full text-xs font-semibold bg-red-600/30 text-red-200 border border-red-500/30">
-                ₹599 / $40
+              <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#d49a1a] text-[#07214a]">
+                {SITE_CONFIG.indianFee} / {SITE_CONFIG.foreignFee}
               </span>
             </div>
           </div>
@@ -236,113 +269,188 @@ export default function SubmitPaperPage() {
       </section>
 
       {/* Main 2-column layout */}
-      <main className="bg-gray-50 min-h-screen py-8">
+      <main className="bg-[#f4f6f9] min-h-screen py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-8 items-start">
             {/* ══ LEFT MAIN FORM COLUMN ══ */}
             <div className="min-w-0">
-              {/* SUCCESS CONFIRMATION MODAL / CARD */}
               {submittedPaperId ? (
-                <div className="bg-white rounded-2xl border border-emerald-200 p-8 shadow-sm text-center">
+                <div className="bg-white rounded-2xl border border-emerald-200 p-6 sm:p-8 shadow-sm text-center">
                   <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
                     <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
                   <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full mb-2">
-                    Submission Successful
+                    Submission Received
                   </span>
-                  <h2 className="text-2xl font-black text-gray-900 mb-2">
+                  <h2 className="text-2xl font-black text-[#07214a] mb-2">
                     Manuscript Submitted Successfully!
                   </h2>
                   <p className="text-gray-600 text-sm max-w-lg mx-auto mb-6">
-                    Thank you for submitting your research paper to <strong>IJVRA</strong>. An acknowledgment email
-                    has been sent to <strong>{authors[0].email || "your registered email"}</strong> with the tracking details.
+                    Your paper has been assigned a unique <strong>{SITE_CONFIG.shortName}</strong> reference number.
+                    Please share your details below via <strong>WhatsApp</strong> or <strong>Email</strong> so the
+                    editorial desk can send you journal updates and any corrections (गलतियाँ).
                   </p>
 
-                  <div className="bg-gradient-to-br from-gray-50 to-red-50/40 border border-gray-200 rounded-xl p-5 max-w-md mx-auto mb-6 text-left">
-                    <div className="flex justify-between items-center pb-3 border-b border-gray-200">
-                      <span className="text-xs text-gray-500 font-medium">Tracking Paper ID</span>
-                      <span className="text-base font-black text-[#c0392b] font-mono">{submittedPaperId}</span>
+                  <div className="bg-gradient-to-br from-[#f8fafc] to-blue-50/60 border border-blue-100 rounded-xl p-5 max-w-md mx-auto mb-6 text-left">
+                    <div className="flex justify-between items-center gap-2 pb-3 border-b border-blue-100">
+                      <span className="text-xs text-gray-500 font-medium">Assigned Paper Number</span>
+                      <span className="text-sm sm:text-base font-black text-[#0b3370] font-mono">
+                        {submittedPaperId}
+                      </span>
                     </div>
-                    <div className="flex justify-between items-center py-2 border-b border-gray-100 text-xs">
+                    <div className="flex justify-between items-center py-2 border-b border-gray-100 text-xs gap-2">
                       <span className="text-gray-500">Paper Title</span>
                       <span className="font-semibold text-gray-800 truncate max-w-[220px]" title={paperTitle}>
                         {paperTitle}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center py-2 border-b border-gray-100 text-xs">
+                    <div className="flex justify-between items-center py-2 border-b border-gray-100 text-xs gap-2">
                       <span className="text-gray-500">Corresponding Author</span>
                       <span className="font-semibold text-gray-800">{authors[0].name}</span>
                     </div>
-                    <div className="flex justify-between items-center pt-2 text-xs">
-                      <span className="text-gray-500">Estimated Review Time</span>
-                      <span className="font-bold text-amber-600">3 – 5 Working Days</span>
+                    <div className="flex justify-between items-center py-2 border-b border-gray-100 text-xs gap-2">
+                      <span className="text-gray-500">Updates / Corrections Via</span>
+                      <span className="font-bold text-[#0b3370] uppercase">{notifyVia}</span>
+                    </div>
+                    <div className="flex justify-between items-center pt-2 text-xs gap-2">
+                      <span className="text-gray-500">Post-Publish Step</span>
+                      <span className="font-bold text-[#b87e0c]">Watermark &amp; Final Number</span>
                     </div>
                   </div>
 
+                  {/* Direct Email & WhatsApp Alert Buttons */}
+                  <div className="bg-amber-50/70 border border-[#d49a1a]/40 rounded-xl p-4 max-w-lg mx-auto mb-6">
+                    <p className="text-xs font-bold text-[#07214a] mb-3">
+                      Send Confirmation &amp; Receive Updates / Corrections (जानकारी व गलतियाँ):
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-3">
+                      <a
+                        href={waSubmissionUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2f8a4b] hover:bg-[#236d3a] text-white text-sm font-semibold shadow-sm transition-colors"
+                      >
+                        Notify on WhatsApp
+                      </a>
+                      <a
+                        href={emailSubmissionUrl}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0b3370] hover:bg-[#07214a] text-white text-sm font-semibold shadow-sm transition-colors"
+                      >
+                        Send via Email
+                      </a>
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-2.5">
+                      Tip: Attach your <strong>{file?.name}</strong> file when your email client opens.
+                    </p>
+                  </div>
+
                   <div className="flex flex-wrap justify-center gap-3">
+                    <Link
+                      href={`/watermark?paperNo=${encodeURIComponent(submittedPaperId)}&title=${encodeURIComponent(paperTitle)}&author=${encodeURIComponent(authors[0].name)}`}
+                      className="btn-accent inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[#07214a] text-sm font-bold shadow-sm"
+                    >
+                      Open Watermark &amp; Number Tool
+                    </Link>
                     <button
                       onClick={() => window.print()}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition-colors"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition-colors cursor-pointer"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                      </svg>
-                      Print Acknowledgment
+                      Print Receipt
                     </button>
                     <button
                       onClick={resetForm}
-                      className="btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-white text-sm font-semibold shadow-md"
+                      className="btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-white text-sm font-semibold shadow-md cursor-pointer"
                     >
                       Submit Another Paper
                     </button>
-                    <Link
-                      href="/"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gray-100 text-gray-700 hover:bg-gray-200 text-sm font-semibold transition-colors"
-                    >
-                      Return to Home
-                    </Link>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  {/* ── 1. IMPORTANT INSTRUCTIONS ALERT BOX ── */}
-                  <div className="bg-amber-50/80 border-l-4 border-[#c0392b] rounded-r-xl p-5 shadow-sm">
+                  {/* ── DOCS FORM OPTION BANNER ── */}
+                  <div className="bg-white rounded-2xl border border-blue-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-[#c0392b]/10 text-[#c0392b] flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0b3370] border border-blue-100 flex items-center justify-center flex-shrink-0">
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h2 className="font-bold text-[#07214a] text-sm">
+                          Two Easy Ways to Submit via Docs Form
+                        </h2>
+                        <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                          Upload your <strong>.doc / .docx</strong> manuscript in the built-in form below, or submit directly through our official <strong>Google Docs Form</strong>.
+                        </p>
+                      </div>
+                    </div>
+                    <a
+                      href={SITE_CONFIG.googleFormUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-accent flex-shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-[#07214a] text-xs font-bold shadow-sm whitespace-nowrap"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                      Open Google Form
+                    </a>
+                  </div>
+
+                  {/* ── 1. IMPORTANT INSTRUCTIONS ALERT BOX ── */}
+                  <div className="bg-amber-50/80 border-l-4 border-[#0b3370] rounded-r-xl p-5 shadow-sm">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-[#0b3370]/10 text-[#0b3370] flex items-center justify-center flex-shrink-0 mt-0.5">
                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
                       </div>
-                      <div className="space-y-1">
-                        <h2 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                      <div className="space-y-1.5 flex-1">
+                        <h2 className="font-bold text-[#07214a] text-base">
                           Important Instructions for Manuscript Submission
                         </h2>
                         <ul className="text-xs text-gray-700 space-y-1.5 list-disc list-inside pt-1 leading-relaxed">
                           <li>
-                            Submit original, unpublished research papers only. All submissions undergo plagiarism checks (must be &lt; 10%).
+                            Submit original, unpublished research papers only (plagiarism must be &lt; 10%).
                           </li>
                           <li>
-                            Manuscripts must strictly be in <strong>MS Word format (.doc or .docx)</strong>. PDF files are not accepted for review.
+                            Manuscripts must be in <strong>MS Word format (.doc or .docx)</strong> via this Docs form or our Google Form link above.
                           </li>
                           <li>
-                            Provide complete affiliations, institutional emails, and mobile numbers for all listed authors.
+                            <strong>Journal Info &amp; Corrections (गलतियाँ):</strong> All review updates, status alerts, and error corrections are sent via <strong>Email / WhatsApp</strong>.
                           </li>
                           <li>
-                            Publication charges are <strong>₹599 for Indian authors</strong> and <strong>$40 for Foreign authors</strong>, payable only <em>after acceptance</em>.
+                            <strong>After Publication:</strong> Your final published PDF receives an official <strong>{SITE_CONFIG.shortName} watermark and unique publication number</strong>.
                           </li>
                           <li>
-                            A unique <strong>Paper Tracking ID</strong> will be generated upon submission for future status tracking and correspondence.
+                            Publication fee: <strong>{SITE_CONFIG.indianFee} (Indian Authors)</strong> / <strong>{SITE_CONFIG.foreignFee} (Foreign Authors)</strong>, payable only after acceptance.
                           </li>
                         </ul>
+                        <div className="flex flex-wrap gap-2 pt-2">
+                          <a
+                            href={waCorrectionDirectUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2f8a4b] text-white text-[11px] font-semibold hover:bg-[#236d3a] transition-colors"
+                          >
+                            Ask / Report Correction on WhatsApp
+                          </a>
+                          <a
+                            href={emailCorrectionDirectUrl}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0b3370] text-white text-[11px] font-semibold hover:bg-[#07214a] transition-colors"
+                          >
+                            Email Editorial Desk
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   {/* FORM ERROR MESSAGE */}
                   {formError && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm flex items-center gap-2 animate-shake">
+                    <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
                       <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                       </svg>
@@ -353,17 +461,16 @@ export default function SubmitPaperPage() {
                   {/* ── 2. PAPER DETAILS SECTION ── */}
                   <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
                     <div className="flex items-center gap-3 pb-4 mb-5 border-b border-gray-100">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#c0392b] to-[#e67e22] text-white flex items-center justify-center font-bold text-sm">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0b3370] to-[#165a9d] text-white flex items-center justify-center font-bold text-sm">
                         1
                       </div>
                       <div>
-                        <h2 className="font-bold text-gray-900 text-lg">Paper Details</h2>
-                        <p className="text-xs text-gray-500">Provide title, abstract, keywords, and upload your manuscript</p>
+                        <h2 className="font-bold text-[#07214a] text-lg">Paper Details</h2>
+                        <p className="text-xs text-gray-500">Provide title, abstract, keywords, and upload your .doc/.docx manuscript</p>
                       </div>
                     </div>
 
                     <div className="space-y-4">
-                      {/* Paper Title */}
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Paper Title <span className="text-red-500">*</span>
@@ -373,12 +480,11 @@ export default function SubmitPaperPage() {
                           required
                           value={paperTitle}
                           onChange={(e) => setPaperTitle(e.target.value)}
-                          placeholder="e.g. A Comprehensive Study of Ancient Vedic Mathematical Principles in Modern Cryptography"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#c0392b] focus:ring-1 focus:ring-[#c0392b] transition-all bg-white"
+                          placeholder="e.g. Impact of Digital Pedagogy on Multidisciplinary Higher Education in India"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#0b3370] focus:ring-1 focus:ring-[#0b3370] transition-all bg-white"
                         />
                       </div>
 
-                      {/* Abstract */}
                       <div>
                         <div className="flex justify-between items-center mb-1.5">
                           <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
@@ -392,11 +498,10 @@ export default function SubmitPaperPage() {
                           value={abstract}
                           onChange={(e) => setAbstract(e.target.value)}
                           placeholder="Enter a structured abstract highlighting background, objectives, methodology, key findings, and conclusion…"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#c0392b] focus:ring-1 focus:ring-[#c0392b] transition-all bg-white leading-relaxed resize-y"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#0b3370] focus:ring-1 focus:ring-[#0b3370] transition-all bg-white leading-relaxed resize-y"
                         />
                       </div>
 
-                      {/* Keywords */}
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Keywords <span className="text-red-500">*</span>
@@ -406,12 +511,11 @@ export default function SubmitPaperPage() {
                           required
                           value={keywords}
                           onChange={(e) => setKeywords(e.target.value)}
-                          placeholder="e.g. Vedic Mathematics, Cryptography, Modular Arithmetic, Algorithm Efficiency (comma separated)"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#c0392b] focus:ring-1 focus:ring-[#c0392b] transition-all bg-white"
+                          placeholder="e.g. Multidisciplinary Research, Education, Innovation, Methodology (comma separated)"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-[#0b3370] focus:ring-1 focus:ring-[#0b3370] transition-all bg-white"
                         />
                       </div>
 
-                      {/* Research Type, Research Area, Country Code Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                         <div>
                           <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
@@ -421,7 +525,7 @@ export default function SubmitPaperPage() {
                             required
                             value={researchType}
                             onChange={(e) => setResearchType(e.target.value)}
-                            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                           >
                             <option value="">Select Type</option>
                             <option value="Research Paper">Research Paper</option>
@@ -441,16 +545,17 @@ export default function SubmitPaperPage() {
                             required
                             value={researchArea}
                             onChange={(e) => setResearchArea(e.target.value)}
-                            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                           >
                             <option value="">Select Area</option>
-                            <option value="Vedic Sciences & Ancient Knowledge">Vedic Sciences & Ancient Knowledge</option>
-                            <option value="Arts, Literature & Humanities">Arts, Literature & Humanities</option>
-                            <option value="Social Sciences & Education">Social Sciences & Education</option>
-                            <option value="Computer Science & IT">Computer Science & IT</option>
-                            <option value="Management & Commerce">Management & Commerce</option>
-                            <option value="Physical & Life Sciences">Physical & Life Sciences</option>
-                            <option value="Interdisciplinary Research">Interdisciplinary Research</option>
+                            <option value="Education & Pedagogy">Education &amp; Pedagogy</option>
+                            <option value="Arts, Literature & Humanities">Arts, Literature &amp; Humanities</option>
+                            <option value="Social Sciences">Social Sciences</option>
+                            <option value="Science & Technology">Science &amp; Technology</option>
+                            <option value="Computer Science & IT">Computer Science &amp; IT</option>
+                            <option value="Management & Commerce">Management &amp; Commerce</option>
+                            <option value="Agriculture & Life Sciences">Agriculture &amp; Life Sciences</option>
+                            <option value="Multidisciplinary Research">Multidisciplinary Research</option>
                           </select>
                         </div>
 
@@ -461,7 +566,7 @@ export default function SubmitPaperPage() {
                           <select
                             value={countryCode}
                             onChange={(e) => setCountryCode(e.target.value)}
-                            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                            className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                           >
                             <option value="+91">+91 (India)</option>
                             <option value="+1">+1 (USA / Canada)</option>
@@ -484,7 +589,7 @@ export default function SubmitPaperPage() {
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Upload Manuscript File (.doc / .docx) <span className="text-red-500">*</span>
                         </label>
-                        <div className="relative border-2 border-dashed border-gray-300 hover:border-[#c0392b] rounded-2xl p-6 text-center transition-colors bg-gray-50/50 hover:bg-red-50/20 cursor-pointer">
+                        <div className="relative border-2 border-dashed border-gray-300 hover:border-[#0b3370] rounded-2xl p-6 text-center transition-colors bg-[#f8fafc] hover:bg-blue-50/40 cursor-pointer">
                           <input
                             id={fileInputId}
                             type="file"
@@ -493,22 +598,23 @@ export default function SubmitPaperPage() {
                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                           />
                           <div className="flex flex-col items-center justify-center gap-2">
-                            <div className="w-12 h-12 rounded-full bg-red-100 text-[#c0392b] flex items-center justify-center">
+                            <div className="w-12 h-12 rounded-full bg-blue-100 text-[#0b3370] flex items-center justify-center">
                               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                               </svg>
                             </div>
                             {file ? (
                               <div>
-                                <p className="font-semibold text-gray-800 text-sm">{file.name}</p>
+                                <p className="font-semibold text-[#07214a] text-sm">{file.name}</p>
                                 <p className="text-xs text-emerald-600 mt-0.5">
-                                  {(file.size / (1024 * 1024)).toFixed(2)} MB • File Ready for Upload
+                                  {(file.size / (1024 * 1024)).toFixed(2)} MB • File Ready for Submission
                                 </p>
                               </div>
                             ) : (
                               <div>
                                 <p className="text-sm font-semibold text-gray-700">
-                                  Drag and drop your manuscript here, or <span className="text-[#c0392b] underline">browse</span>
+                                  Drag and drop your manuscript here, or{" "}
+                                  <span className="text-[#0b3370] underline">browse</span>
                                 </p>
                                 <p className="text-xs text-gray-400 mt-1">
                                   Accepted formats: <strong>.doc, .docx</strong> (Max size: 25 MB)
@@ -524,16 +630,15 @@ export default function SubmitPaperPage() {
                   {/* ── 3. AUTHOR DETAILS SECTION ── */}
                   <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
                     <div className="flex items-center gap-3 pb-4 mb-5 border-b border-gray-100">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#c0392b] to-[#e67e22] text-white flex items-center justify-center font-bold text-sm">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0b3370] to-[#165a9d] text-white flex items-center justify-center font-bold text-sm">
                         2
                       </div>
                       <div>
-                        <h2 className="font-bold text-gray-900 text-lg">Author Details</h2>
-                        <p className="text-xs text-gray-500">Provide details for primary author and co-authors</p>
+                        <h2 className="font-bold text-[#07214a] text-lg">Author Details</h2>
+                        <p className="text-xs text-gray-500">Provide details for primary author and co-authors (up to 5)</p>
                       </div>
                     </div>
 
-                    {/* Author Category & Number of Authors */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
@@ -543,7 +648,7 @@ export default function SubmitPaperPage() {
                           required
                           value={authorCategory}
                           onChange={(e) => setAuthorCategory(e.target.value)}
-                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         >
                           <option value="">Select Author Category</option>
                           <option value="Academician / Faculty">Academician / Faculty</option>
@@ -562,7 +667,7 @@ export default function SubmitPaperPage() {
                         <select
                           value={numAuthors}
                           onChange={(e) => setNumAuthors(parseInt(e.target.value, 10))}
-                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         >
                           <option value={1}>1 Author</option>
                           <option value={2}>2 Authors</option>
@@ -573,7 +678,6 @@ export default function SubmitPaperPage() {
                       </div>
                     </div>
 
-                    {/* 5 Author Field Groups */}
                     <div className="space-y-5">
                       {[0, 1, 2, 3, 4].slice(0, numAuthors).map((index) => {
                         const author = authors[index];
@@ -584,7 +688,7 @@ export default function SubmitPaperPage() {
                             key={index}
                             className={`rounded-xl border p-4 transition-all ${
                               isPrimary
-                                ? "border-red-200 bg-red-50/30"
+                                ? "border-blue-200 bg-blue-50/35"
                                 : "border-gray-200 bg-gray-50/50"
                             }`}
                           >
@@ -593,7 +697,7 @@ export default function SubmitPaperPage() {
                                 <span
                                   className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
                                     isPrimary
-                                      ? "bg-[#c0392b] text-white"
+                                      ? "bg-[#0b3370] text-white"
                                       : "bg-gray-300 text-gray-700"
                                   }`}
                                 >
@@ -606,14 +710,13 @@ export default function SubmitPaperPage() {
                                 </h3>
                               </div>
                               {isPrimary && (
-                                <span className="bg-red-100 text-[#c0392b] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                                <span className="bg-[#d49a1a]/20 text-[#07214a] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                                   Primary Contact
                                 </span>
                               )}
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                              {/* Name */}
                               <div>
                                 <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                                   Full Name {isPrimary && <span className="text-red-500">*</span>}
@@ -629,13 +732,12 @@ export default function SubmitPaperPage() {
                                     required={isPrimary}
                                     value={author.name}
                                     onChange={(e) => handleAuthorChange(index, "name", e.target.value)}
-                                    placeholder="e.g. Dr. Ramesh Sharma"
-                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#c0392b] bg-white transition-all"
+                                    placeholder="e.g. Dr. Ananya Verma"
+                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#0b3370] bg-white transition-all"
                                   />
                                 </div>
                               </div>
 
-                              {/* Designation */}
                               <div>
                                 <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                                   Designation
@@ -650,13 +752,12 @@ export default function SubmitPaperPage() {
                                     type="text"
                                     value={author.designation}
                                     onChange={(e) => handleAuthorChange(index, "designation", e.target.value)}
-                                    placeholder="e.g. Associate Professor / Scholar"
-                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#c0392b] bg-white transition-all"
+                                    placeholder="e.g. Assistant Professor"
+                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#0b3370] bg-white transition-all"
                                   />
                                 </div>
                               </div>
 
-                              {/* University/College */}
                               <div>
                                 <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                                   University / College / Institute
@@ -671,16 +772,15 @@ export default function SubmitPaperPage() {
                                     type="text"
                                     value={author.institution}
                                     onChange={(e) => handleAuthorChange(index, "institution", e.target.value)}
-                                    placeholder="e.g. Banaras Hindu University"
-                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#c0392b] bg-white transition-all"
+                                    placeholder="e.g. University of Delhi"
+                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#0b3370] bg-white transition-all"
                                   />
                                 </div>
                               </div>
 
-                              {/* Contact Number */}
                               <div>
                                 <label className="block text-[11px] font-semibold text-gray-600 mb-1">
-                                  Contact Number {isPrimary && <span className="text-red-500">*</span>}
+                                  WhatsApp / Contact Number {isPrimary && <span className="text-red-500">*</span>}
                                 </label>
                                 <div className="relative">
                                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
@@ -694,12 +794,11 @@ export default function SubmitPaperPage() {
                                     value={author.phone}
                                     onChange={(e) => handleAuthorChange(index, "phone", e.target.value)}
                                     placeholder="e.g. 9876543210"
-                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#c0392b] bg-white transition-all"
+                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#0b3370] bg-white transition-all"
                                   />
                                 </div>
                               </div>
 
-                              {/* Email */}
                               <div className="sm:col-span-2 lg:col-span-2">
                                 <label className="block text-[11px] font-semibold text-gray-600 mb-1">
                                   Email Address {isPrimary && <span className="text-red-500">*</span>}
@@ -715,8 +814,8 @@ export default function SubmitPaperPage() {
                                     required={isPrimary}
                                     value={author.email}
                                     onChange={(e) => handleAuthorChange(index, "email", e.target.value)}
-                                    placeholder="e.g. ramesh.sharma@bhu.ac.in"
-                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#c0392b] bg-white transition-all"
+                                    placeholder="e.g. author@university.ac.in"
+                                    className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs text-gray-800 focus:outline-none focus:border-[#0b3370] bg-white transition-all"
                                   />
                                 </div>
                               </div>
@@ -730,17 +829,16 @@ export default function SubmitPaperPage() {
                   {/* ── 4. ADDRESS OF COMMUNICATION SECTION ── */}
                   <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
                     <div className="flex items-center gap-3 pb-4 mb-5 border-b border-gray-100">
-                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#c0392b] to-[#e67e22] text-white flex items-center justify-center font-bold text-sm">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0b3370] to-[#165a9d] text-white flex items-center justify-center font-bold text-sm">
                         3
                       </div>
                       <div>
-                        <h2 className="font-bold text-gray-900 text-lg">Address of Communication</h2>
-                        <p className="text-xs text-gray-500">Mailing address for hardcopy publication certificates and journal reprints</p>
+                        <h2 className="font-bold text-[#07214a] text-lg">Address of Communication</h2>
+                        <p className="text-xs text-gray-500">Mailing address for publication certificates and journal copies</p>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Address Line 1 */}
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Address Line 1 <span className="text-red-500">*</span>
@@ -751,11 +849,10 @@ export default function SubmitPaperPage() {
                           value={addressLine1}
                           onChange={(e) => setAddressLine1(e.target.value)}
                           placeholder="House / Flat No., Department, Building Name"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         />
                       </div>
 
-                      {/* Address Line 2 */}
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Address Line 2 (Optional)
@@ -765,11 +862,10 @@ export default function SubmitPaperPage() {
                           value={addressLine2}
                           onChange={(e) => setAddressLine2(e.target.value)}
                           placeholder="Street, Landmark, Area"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         />
                       </div>
 
-                      {/* City */}
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           City <span className="text-red-500">*</span>
@@ -779,12 +875,11 @@ export default function SubmitPaperPage() {
                           required
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
-                          placeholder="e.g. Varanasi / New Delhi"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          placeholder="e.g. New Delhi"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         />
                       </div>
 
-                      {/* State */}
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           State / Province <span className="text-red-500">*</span>
@@ -794,12 +889,11 @@ export default function SubmitPaperPage() {
                           required
                           value={state}
                           onChange={(e) => setState(e.target.value)}
-                          placeholder="e.g. Uttar Pradesh / Delhi"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          placeholder="e.g. Delhi"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         />
                       </div>
 
-                      {/* Country */}
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Country <span className="text-red-500">*</span>
@@ -808,7 +902,7 @@ export default function SubmitPaperPage() {
                           required
                           value={country}
                           onChange={(e) => setCountry(e.target.value)}
-                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-700 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         >
                           <option value="India">India</option>
                           <option value="United States">United States</option>
@@ -826,7 +920,6 @@ export default function SubmitPaperPage() {
                         </select>
                       </div>
 
-                      {/* Postal Code */}
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Postal Code / PIN <span className="text-red-500">*</span>
@@ -836,8 +929,8 @@ export default function SubmitPaperPage() {
                           required
                           value={postalCode}
                           onChange={(e) => setPostalCode(e.target.value)}
-                          placeholder="e.g. 221005"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          placeholder="e.g. 110001"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         />
                       </div>
                     </div>
@@ -845,7 +938,33 @@ export default function SubmitPaperPage() {
 
                   {/* ── 5. VERIFICATION & SUBMISSION CONTROLS ── */}
                   <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
-                    {/* Reference Code & Message */}
+                    {/* Preferred channel for updates & corrections */}
+                    <div>
+                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                        Send Journal Info &amp; Corrections (गलतियाँ) Via
+                      </label>
+                      <div className="flex flex-wrap gap-2.5">
+                        {[
+                          { id: "both", label: "Both Email & WhatsApp" },
+                          { id: "whatsapp", label: "WhatsApp Only" },
+                          { id: "email", label: "Email Only" },
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setNotifyVia(opt.id as "both" | "whatsapp" | "email")}
+                            className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                              notifyVia === opt.id
+                                ? "bg-[#0b3370] text-white border-[#0b3370] shadow-sm"
+                                : "bg-gray-50 text-gray-700 border-gray-200 hover:border-[#0b3370]"
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
@@ -855,12 +974,11 @@ export default function SubmitPaperPage() {
                           type="text"
                           value={referenceCode}
                           onChange={(e) => setReferenceCode(e.target.value)}
-                          placeholder="e.g. Conference ID / Promo / Advisor Code"
-                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                          placeholder="e.g. Conference ID / Referral Code"
+                          className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                         />
                       </div>
 
-                      {/* Simple Math Captcha */}
                       <div>
                         <div className="flex justify-between items-center mb-1.5">
                           <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">
@@ -869,7 +987,7 @@ export default function SubmitPaperPage() {
                           <button
                             type="button"
                             onClick={generateCaptcha}
-                            className="text-[11px] text-[#c0392b] hover:underline flex items-center gap-1 font-medium"
+                            className="text-[11px] text-[#0b3370] hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                           >
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -878,7 +996,7 @@ export default function SubmitPaperPage() {
                           </button>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className="px-4 py-2.5 bg-gray-100 rounded-xl font-mono font-bold text-gray-800 border border-gray-200 select-none tracking-widest text-center text-sm">
+                          <div className="px-4 py-2.5 bg-blue-50 rounded-xl font-mono font-bold text-[#07214a] border border-blue-200 select-none tracking-widest text-center text-sm">
                             {captchaNums.a} + {captchaNums.b} =
                           </div>
                           <input
@@ -886,14 +1004,13 @@ export default function SubmitPaperPage() {
                             required
                             value={captchaInput}
                             onChange={(e) => setCaptchaInput(e.target.value)}
-                            placeholder="Result"
-                            className="w-28 px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 font-mono text-center focus:outline-none focus:border-[#c0392b] transition-all bg-white"
+                            placeholder="Ans"
+                            className="w-28 px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 font-mono text-center focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                           />
                         </div>
                       </div>
                     </div>
 
-                    {/* Special Message for Editor */}
                     <div>
                       <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                         Special Message for Editor (Optional)
@@ -902,12 +1019,11 @@ export default function SubmitPaperPage() {
                         rows={2}
                         value={editorMessage}
                         onChange={(e) => setEditorMessage(e.target.value)}
-                        placeholder="Any special remarks, suggested reviewers, or comments for the editorial board…"
-                        className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c0392b] transition-all bg-white resize-y"
+                        placeholder="Any special remarks, correction notes, or comments for the editorial board…"
+                        className="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0b3370] transition-all bg-white resize-y"
                       />
                     </div>
 
-                    {/* Terms Checkbox */}
                     <div className="pt-2">
                       <label className="flex items-start gap-3 cursor-pointer group">
                         <input
@@ -915,18 +1031,21 @@ export default function SubmitPaperPage() {
                           required
                           checked={termsAccepted}
                           onChange={(e) => setTermsAccepted(e.target.checked)}
-                          className="mt-1 w-4 h-4 text-[#c0392b] border-gray-300 rounded focus:ring-[#c0392b] cursor-pointer"
+                          className="mt-1 w-4 h-4 accent-[#0b3370] border-gray-300 rounded cursor-pointer"
                         />
                         <span className="text-xs text-gray-600 leading-relaxed group-hover:text-gray-900 transition-colors">
-                          I hereby declare that this manuscript is <strong>original</strong>, has not been published elsewhere, and is not currently under review by another journal or conference. I agree to abide by <strong>IJVRA&apos;s Publication Ethics</strong>, Copyright Policy, and UGC CARE guidelines.
+                          I hereby declare that this manuscript is <strong>original</strong>, has not been published
+                          elsewhere, and agree to abide by{" "}
+                          <strong>{SITE_CONFIG.shortName}&apos;s Publication Ethics</strong>. I understand that upon
+                          publication, the final paper will bear the official {SITE_CONFIG.shortName} watermark and a
+                          unique publication number.
                         </span>
                       </label>
                     </div>
 
-                    {/* Action button */}
                     <div className="pt-3 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-                      <p className="text-xs text-gray-400">
-                        ⚡ Quick double-blind peer review within 3–5 working days
+                      <p className="text-xs text-gray-500">
+                        Updates &amp; corrections delivered via Email / WhatsApp
                       </p>
                       <button
                         type="submit"
@@ -939,7 +1058,7 @@ export default function SubmitPaperPage() {
                               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                             </svg>
-                            Uploading & Submitting…
+                            Submitting Manuscript…
                           </>
                         ) : (
                           <>
@@ -958,7 +1077,7 @@ export default function SubmitPaperPage() {
 
             {/* ══ RIGHT SIDEBAR ══ */}
             <div className="mt-8 lg:mt-0">
-              <div className="lg:sticky lg:top-20">
+              <div className="lg:sticky lg:top-24">
                 <Sidebar />
               </div>
             </div>
@@ -971,4 +1090,3 @@ export default function SubmitPaperPage() {
     </>
   );
 }
-
