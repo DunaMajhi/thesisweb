@@ -19,11 +19,11 @@ export default function Navbar() {
 
   const navLinks = [
     { label: "Home", href: "/" },
-    { label: "About", href: "/#about" },
     { label: "Submit Paper", href: "/submit" },
-    { label: "Watermark & No.", href: "/watermark" },
-    { label: "Charges", href: "/#charges" },
-    { label: "Contact", href: "/#contact" },
+    { label: "Track Status", href: "/status" },
+    { label: "Archives", href: "/archives" },
+    { label: "Watermark Tool", href: "/watermark" },
+    { label: "Admin", href: "/admin" },
   ];
 
   return (

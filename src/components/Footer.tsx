@@ -5,12 +5,12 @@ import { SITE_CONFIG, buildMailtoUrl, buildWhatsAppUrl } from "@/lib/siteConfig"
 const footerLinks = {
   useful: [
     { label: "Home", href: "/" },
-    { label: "About AIJMR", href: "/#about" },
     { label: "Submit Paper (Docs Form)", href: "/submit" },
+    { label: "Track Paper Status", href: "/status" },
+    { label: "Published Archives", href: "/archives" },
     { label: "Watermark & Paper No.", href: "/watermark" },
-    { label: "Publication Procedure", href: "/#procedure" },
+    { label: "Editorial Admin Panel", href: "/admin" },
     { label: "Publication Charges", href: "/#charges" },
-    { label: "Contact", href: "/#contact" },
   ],
   services: [
     { label: "Docs Form Submission", href: "/submit" },

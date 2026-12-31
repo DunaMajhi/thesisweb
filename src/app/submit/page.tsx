@@ -8,6 +8,7 @@ import Sidebar from "@/components/Sidebar";
 import Footer from "@/components/Footer";
 import WhatsAppFAB from "@/components/WhatsAppFAB";
 import { SITE_CONFIG, buildMailtoUrl, buildWhatsAppUrl } from "@/lib/siteConfig";
+import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 interface AuthorData {
   name: string;
@@ -65,6 +66,7 @@ export default function SubmitPaperPage() {
   // UI state
   const [submitting, setSubmitting] = useState(false);
   const [submittedPaperId, setSubmittedPaperId] = useState<string | null>(null);
+  const [savedToDatabase, setSavedToDatabase] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   const fileInputId = useId();
@@ -101,7 +103,7 @@ export default function SubmitPaperPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
@@ -157,15 +159,91 @@ export default function SubmitPaperPage() {
     }
 
     setSubmitting(true);
-    setTimeout(() => {
-      setSubmitting(false);
-      const volNum = SITE_CONFIG.volume.replace(/[^0-9]/g, "") || "11";
-      const issNum = (SITE_CONFIG.issue.replace(/[^0-9]/g, "") || "5").padStart(2, "0");
-      const seq = Math.floor(1000 + Math.random() * 9000);
-      const generatedId = `${SITE_CONFIG.shortName}-${SITE_CONFIG.year}-V${volNum}-I${issNum}-${seq}`;
-      setSubmittedPaperId(generatedId);
+    setSavedToDatabase(false);
+
+    try {
+      const supabase = getSupabaseClient();
+      const activeAuthors = authors.slice(0, numAuthors);
+
+      if (supabase && isSupabaseConfigured) {
+        // 1. Get atomic Tracking ID from Supabase sequence RPC
+        const { data: seqId, error: rpcErr } = await supabase.rpc("generate_tracking_id");
+        const trackingId =
+          !rpcErr && typeof seqId === "string" && seqId
+            ? seqId
+            : `${SITE_CONFIG.shortName}-${SITE_CONFIG.year}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+        // 2. Upload manuscript (.doc / .docx) into private `manuscripts` bucket
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const storagePath = `${trackingId}/${Date.now()}_${safeName}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("manuscripts")
+          .upload(storagePath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type || "application/octet-stream",
+          });
+
+        if (uploadErr) {
+          throw new Error(`File upload failed: ${uploadErr.message}`);
+        }
+
+        // 3. Insert submission row into `papers` table
+        const { error: insertErr } = await supabase.from("papers").insert({
+          tracking_id: trackingId,
+          title: paperTitle.trim(),
+          abstract: abstract.trim(),
+          keywords: keywords.trim(),
+          research_type: researchType,
+          research_area: researchArea,
+          author_category: authorCategory,
+          country_code: countryCode,
+          num_authors: numAuthors,
+          authors: activeAuthors,
+          primary_author_name: author1.name.trim(),
+          primary_author_email: author1.email.trim(),
+          primary_author_phone: `${countryCode} ${author1.phone.trim()}`,
+          primary_institution: author1.institution.trim() || null,
+          address_line1: addressLine1.trim(),
+          address_line2: addressLine2.trim() || null,
+          city: city.trim(),
+          state: state.trim(),
+          country,
+          postal_code: postalCode.trim(),
+          notify_via: notifyVia,
+          reference_code: referenceCode.trim() || null,
+          editor_message: editorMessage.trim() || null,
+          manuscript_path: storagePath,
+          manuscript_filename: file.name,
+          status: "submitted",
+          volume: SITE_CONFIG.volume,
+          issue: SITE_CONFIG.issue,
+        });
+
+        if (insertErr) {
+          throw new Error(`Database save failed: ${insertErr.message}`);
+        }
+
+        setSavedToDatabase(true);
+        setSubmittedPaperId(trackingId);
+      } else {
+        // Fallback preview mode before NEXT_PUBLIC_SUPABASE_ANON_KEY is configured
+        const fallbackId = `${SITE_CONFIG.shortName}-${SITE_CONFIG.year}-${Math.floor(1000 + Math.random() * 9000)}`;
+        setSavedToDatabase(false);
+        setSubmittedPaperId(fallbackId);
+      }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 900);
+    } catch (err) {
+      console.error(err);
+      setFormError(
+        err instanceof Error
+          ? err.message
+          : "Submission failed. Please check your connection and try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetForm = () => {
@@ -287,10 +365,21 @@ export default function SubmitPaperPage() {
                   <h2 className="text-2xl font-black text-[#07214a] mb-2">
                     Manuscript Submitted Successfully!
                   </h2>
-                  <p className="text-gray-600 text-sm max-w-lg mx-auto mb-6">
-                    Your paper has been assigned a unique <strong>{SITE_CONFIG.shortName}</strong> reference number.
-                    Please share your details below via <strong>WhatsApp</strong> or <strong>Email</strong> so the
-                    editorial desk can send you journal updates and any corrections (गलतियाँ).
+                  <p className="text-gray-600 text-sm max-w-lg mx-auto mb-4">
+                    {savedToDatabase ? (
+                      <>
+                        Your manuscript and file have been <strong>saved to the {SITE_CONFIG.shortName} Editorial Portal</strong>.
+                        Use the Tracking ID below anytime on our{" "}
+                        <Link href={`/status?id=${encodeURIComponent(submittedPaperId)}`} className="text-[#0b3370] font-semibold underline">
+                          Track Paper Status
+                        </Link>{" "}
+                        page to view review updates and corrections (गलतियाँ).
+                      </>
+                    ) : (
+                      <>
+                        Your paper received a temporary reference number. (Note: database key is not yet set on this deployment — please send your details via WhatsApp or Email below.)
+                      </>
+                    )}
                   </p>
 
                   <div className="bg-gradient-to-br from-[#f8fafc] to-blue-50/60 border border-blue-100 rounded-xl p-5 max-w-md mx-auto mb-6 text-left">
@@ -348,10 +437,10 @@ export default function SubmitPaperPage() {
 
                   <div className="flex flex-wrap justify-center gap-3">
                     <Link
-                      href={`/watermark?paperNo=${encodeURIComponent(submittedPaperId)}&title=${encodeURIComponent(paperTitle)}&author=${encodeURIComponent(authors[0].name)}`}
-                      className="btn-accent inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[#07214a] text-sm font-bold shadow-sm"
+                      href={`/status?id=${encodeURIComponent(submittedPaperId)}`}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0b3370] hover:bg-[#07214a] text-white text-sm font-semibold shadow-sm transition-colors"
                     >
-                      Open Watermark &amp; Number Tool
+                      Track Paper Status
                     </Link>
                     <button
                       onClick={() => window.print()}
@@ -361,7 +450,7 @@ export default function SubmitPaperPage() {
                     </button>
                     <button
                       onClick={resetForm}
-                      className="btn-primary inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-white text-sm font-semibold shadow-md cursor-pointer"
+                      className="btn-accent inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-[#07214a] text-sm font-bold shadow-md cursor-pointer"
                     >
                       Submit Another Paper
                     </button>

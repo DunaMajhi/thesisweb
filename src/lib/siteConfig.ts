@@ -5,11 +5,20 @@ export const SITE_CONFIG = {
   logoPath: "/aijmr-logo.jpg",
 
   // Replace these with your official contact details & Google Form link
+
+
+
+
   email: "editor@aijmr.org",
   phoneDisplay: "+91 12345 67890",
   whatsappNumber: "911234567890", // digits only, with country code
   addressLine1: "AIJMR Publications, Research Center,",
   addressLine2: "New Delhi – 110001, India",
+
+
+
+
+
 
   // Optional external Google Docs / Google Form URL for document submission.
   // Replace with your live Google Form link (e.g. "https://docs.google.com/forms/d/e/.../viewform").

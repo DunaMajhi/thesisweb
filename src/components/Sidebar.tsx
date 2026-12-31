@@ -1,14 +1,18 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { SITE_CONFIG, buildMailtoUrl, buildWhatsAppUrl } from "@/lib/siteConfig";
 
 const importantLinks = [
   { label: "Submit Paper (Docs Form)", href: "/submit" },
+  { label: "Track Paper Status", href: "/status" },
+  { label: "Published Archives", href: "/archives" },
   { label: "Watermark & Paper No. Tool", href: "/watermark" },
+  { label: "Editorial Admin Login", href: "/admin" },
   { label: "Google Docs Form", href: SITE_CONFIG.googleFormUrl, external: true },
-  { label: "UGC CARE Info", href: "/#about" },
-  { label: "Publication Procedure", href: "/#procedure" },
   { label: "Publication Charges", href: "/#charges" },
-  { label: "Editorial Contact", href: "/#contact" },
 ];
 
 const indexingLogos = [
@@ -34,6 +38,23 @@ const metaTags = [
 ];
 
 export default function Sidebar() {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchVolume, setSearchVolume] = useState("all");
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (q.toUpperCase().startsWith("AIJMR-")) {
+      router.push(`/status?id=${encodeURIComponent(q)}`);
+      return;
+    }
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (searchVolume !== "all") params.set("volume", searchVolume);
+    router.push(`/archives${params.toString() ? `?${params.toString()}` : ""}`);
+  };
+
   const waCorrectionUrl = buildWhatsAppUrl(
     `Hello ${SITE_CONFIG.shortName} Team, I want journal info / to report a correction (गलतियाँ) for my paper.`
   );
@@ -44,33 +65,42 @@ export default function Sidebar() {
 
   return (
     <aside className="space-y-6">
-      {/* Search Paper Widget */}
+      {/* Live Search Paper Widget */}
       <div className="sidebar-widget bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
         <h3 className="font-bold text-[#07214a] mb-4 flex items-center gap-2">
           <svg className="w-5 h-5 text-[#0b3370]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          Search Paper
+          Search Paper / Track ID
         </h3>
-        <div className="space-y-3">
+        <form onSubmit={handleSearch} className="space-y-3">
           <input
             type="text"
-            placeholder="Title / Author / Paper No.…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Title / Author / AIJMR-2026-…"
             className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-[#0b3370] focus:ring-1 focus:ring-[#0b3370] transition-colors"
           />
-          <select className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#0b3370] transition-colors bg-white">
-            <option>All Issues</option>
-            <option>Vol. 11 (2026)</option>
-            <option>Vol. 10 (2025)</option>
-            <option>Vol. 9 (2024)</option>
+          <select
+            value={searchVolume}
+            onChange={(e) => setSearchVolume(e.target.value)}
+            className="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm text-gray-600 focus:outline-none focus:border-[#0b3370] transition-colors bg-white"
+          >
+            <option value="all">All Issues</option>
+            <option value="Vol. 11">Vol. 11 (2026)</option>
+            <option value="Vol. 10">Vol. 10 (2025)</option>
+            <option value="Vol. 9">Vol. 9 (2024)</option>
           </select>
-          <button className="btn-primary w-full py-2.5 rounded-lg text-white text-sm font-semibold flex items-center justify-center gap-2">
+          <button
+            type="submit"
+            className="btn-primary w-full py-2.5 rounded-lg text-white text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+          >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
             Search
           </button>
-        </div>
+        </form>
       </div>
 
       {/* Call for Paper Widget */}
@@ -105,10 +135,10 @@ export default function Sidebar() {
             Submit Paper Now →
           </Link>
           <Link
-            href="/watermark"
+            href="/status"
             className="block w-full bg-white/15 hover:bg-white/25 text-white text-center py-2 rounded-lg text-xs font-semibold transition-colors"
           >
-            Watermark &amp; Paper No. Tool
+            Track Paper Status
           </Link>
         </div>
       </div>
