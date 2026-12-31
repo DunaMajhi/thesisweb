@@ -55,7 +55,7 @@ export default function PublicationProcedure() {
         {steps.map((step, i) => (
           <div
             key={i}
-            className="relative bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow group"
+            className="relative bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-md transition-shadow group"
           >
             {/* Connector line */}
             {i < steps.length - 1 && (
@@ -63,12 +63,12 @@ export default function PublicationProcedure() {
             )}
 
             {/* Step number background */}
-            <div className="absolute top-4 right-4 text-6xl font-black text-blue-50 leading-none select-none">
+            <div className="absolute top-3 right-4 text-5xl sm:text-6xl font-black text-blue-50 leading-none select-none">
               {step.num}
             </div>
 
             {/* Icon circle */}
-            <div className="step-icon relative z-10 w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg mb-4 group-hover:scale-110 transition-transform">
+            <div className="step-icon relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white shadow-lg mb-4 group-hover:scale-110 transition-transform">
               {step.icon}
             </div>
 

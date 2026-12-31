@@ -13,10 +13,10 @@ import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import { STATUS_META, type PaperStatusPublic } from "@/lib/types";
 
 const TRACK_STEPS = [
-  { key: "submitted", label: "Submitted" },
-  { key: "review", label: "Review / Correction" },
-  { key: "accepted", label: "Accepted" },
-  { key: "published", label: "Published" },
+  { key: "submitted", label: "Submitted", shortLabel: "Submitted" },
+  { key: "review", label: "Review / Correction", shortLabel: "Review" },
+  { key: "accepted", label: "Accepted", shortLabel: "Accepted" },
+  { key: "published", label: "Published", shortLabel: "Published" },
 ];
 
 function StatusTrackerInner() {
@@ -210,11 +210,12 @@ function StatusTrackerInner() {
                                   }`}
                                 />
                                 <p
-                                  className={`text-[11px] font-bold ${
+                                  className={`text-[10px] sm:text-[11px] font-bold leading-tight ${
                                     done ? "text-[#0b3370]" : "text-gray-400"
                                   }`}
                                 >
-                                  {step.label}
+                                  <span className="sm:hidden">{step.shortLabel}</span>
+                                  <span className="hidden sm:inline">{step.label}</span>
                                 </p>
                               </div>
                             );

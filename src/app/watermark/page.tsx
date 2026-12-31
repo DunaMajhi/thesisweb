@@ -684,18 +684,18 @@ function WatermarkToolInner() {
                 <h3 className="font-bold text-[#07214a] text-sm mb-4 uppercase tracking-wider">
                   Live Stamp Preview (How Your Published Page Will Look)
                 </h3>
-                <div className="relative bg-white border border-gray-300 rounded-xl shadow-inner mx-auto max-w-[520px] aspect-[1/1.28] p-6 overflow-hidden flex flex-col justify-between select-none">
+                <div className="relative bg-white border border-gray-300 rounded-xl shadow-inner mx-auto max-w-[520px] aspect-[1/1.28] p-4 sm:p-6 overflow-hidden flex flex-col justify-between select-none">
                   {/* Top Header Preview */}
-                  <div className="flex items-center justify-between border-b border-[#d49a1a] pb-2 text-[10px] font-bold text-[#0b3370] z-10">
+                  <div className="flex flex-wrap items-center justify-between gap-1 border-b border-[#d49a1a] pb-2 text-[9px] sm:text-[10px] font-bold text-[#0b3370] z-10">
                     <span>{SITE_CONFIG.shortName} | {volume}, {issue}</span>
-                    <span className="font-mono">Paper No: {paperNumber}</span>
+                    <span className="font-mono break-all">Paper No: {paperNumber}</span>
                   </div>
 
                   {/* Watermark Layer */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     {includeLogoWatermark && (
                       <div
-                        className="relative w-48 h-48 sm:w-56 sm:h-56"
+                        className="relative w-32 h-32 sm:w-56 sm:h-56"
                         style={{ opacity }}
                       >
                         <Image
@@ -709,7 +709,7 @@ function WatermarkToolInner() {
                     )}
                     {includeDiagonalText && watermarkText.trim() && (
                       <span
-                        className="absolute text-2xl sm:text-3xl font-black text-[#0b3370] tracking-wider -rotate-35 whitespace-nowrap"
+                        className="absolute text-lg sm:text-3xl font-black text-[#0b3370] tracking-wider -rotate-35 whitespace-nowrap"
                         style={{ opacity: Math.min(0.32, opacity + 0.04) }}
                       >
                         {watermarkText}

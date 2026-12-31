@@ -32,11 +32,11 @@ export default function Navbar() {
         scrolled ? "shadow-lg" : "shadow-sm"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-[72px] gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-[72px] gap-2 sm:gap-4">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 min-w-0">
-            <div className="relative w-12 h-12 rounded-full overflow-hidden border border-[#d49a1a]/40 bg-white flex-shrink-0 shadow-sm">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 flex-shrink-0 min-w-0">
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border border-[#d49a1a]/40 bg-white flex-shrink-0 shadow-sm">
               <Image
                 src={SITE_CONFIG.logoPath}
                 alt={`${SITE_CONFIG.shortName} Logo`}
@@ -47,10 +47,13 @@ export default function Navbar() {
               />
             </div>
             <div className="min-w-0">
-              <span className="nav-logo-text font-serif font-black text-2xl tracking-tight block leading-none">
+              <span className="nav-logo-text font-serif font-black text-xl sm:text-2xl tracking-tight block leading-none">
                 {SITE_CONFIG.shortName}
               </span>
-              <p className="text-[10px] font-semibold text-[#0b3370]/80 leading-tight mt-0.5 truncate max-w-[200px] sm:max-w-[260px]">
+              <p className="text-[10px] font-semibold text-[#0b3370]/80 leading-tight mt-0.5 sm:hidden whitespace-nowrap">
+                Arvika Intl. Journal
+              </p>
+              <p className="text-[10px] font-semibold text-[#0b3370]/80 leading-tight mt-0.5 hidden sm:block truncate max-w-[260px]">
                 {SITE_CONFIG.fullName}
               </p>
               <p className="text-[9px] text-[#b87e0c] font-medium leading-none hidden sm:block">

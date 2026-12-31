@@ -44,21 +44,21 @@ const highlights = [
 export default function HighlightStrip() {
   return (
     <section className="bg-white border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {highlights.map((item, i) => (
             <div
               key={i}
-              className="highlight-card flex items-center gap-3.5 p-4 rounded-xl border border-gray-100 bg-[#f8fafc] cursor-default"
+              className="highlight-card flex flex-col sm:flex-row items-center text-center sm:text-left gap-2.5 sm:gap-3.5 p-3.5 sm:p-4 rounded-xl border border-gray-100 bg-[#f8fafc] cursor-default"
             >
               <div
-                className={`flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br ${item.color} flex items-center justify-center text-white shadow-md`}
+                className={`flex-shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br ${item.color} flex items-center justify-center text-white shadow-md`}
               >
                 {item.icon}
               </div>
               <div className="min-w-0">
-                <p className="font-bold text-[#07214a] text-sm leading-tight">{item.title}</p>
-                <p className="text-xs text-gray-500 mt-0.5">{item.subtitle}</p>
+                <p className="font-bold text-[#07214a] text-xs sm:text-sm leading-tight">{item.title}</p>
+                <p className="text-[11px] sm:text-xs text-gray-500 mt-0.5">{item.subtitle}</p>
               </div>
             </div>
           ))}

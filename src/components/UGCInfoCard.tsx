@@ -16,7 +16,7 @@ export default function UGCInfoCard() {
     <section id="about" className="py-8">
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#07214a] via-[#0b3370] to-[#165a9d] px-6 py-4 flex flex-wrap items-center gap-3">
+        <div className="bg-gradient-to-r from-[#07214a] via-[#0b3370] to-[#165a9d] px-4 sm:px-6 py-4 flex items-center gap-3">
           <div className="w-9 h-9 rounded-full overflow-hidden bg-white border border-[#e8b42a] flex-shrink-0 relative">
             <Image
               src={SITE_CONFIG.logoPath}
@@ -26,19 +26,19 @@ export default function UGCInfoCard() {
               className="object-contain"
             />
           </div>
-          <div className="min-w-0">
-            <h2 className="text-white font-bold text-base sm:text-lg leading-tight">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-white font-bold text-sm sm:text-lg leading-tight">
               About {SITE_CONFIG.shortName} — {SITE_CONFIG.fullName}
             </h2>
-            <p className="text-[11px] text-[#f2be38] font-medium">{SITE_CONFIG.tagline}</p>
+            <p className="text-[11px] text-[#f2be38] font-medium mt-0.5">{SITE_CONFIG.tagline}</p>
           </div>
-          <span className="ml-auto bg-[#d49a1a] text-[#07214a] text-xs px-3 py-1 rounded-full font-bold flex-shrink-0">
+          <span className="hidden sm:inline-block bg-[#d49a1a] text-[#07214a] text-xs px-3 py-1 rounded-full font-bold flex-shrink-0 whitespace-nowrap">
             {SITE_CONFIG.year} Edition
           </span>
         </div>
 
         {/* Body */}
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           <div className="grid md:grid-cols-3 gap-6">
             {/* Text content */}
             <div className="md:col-span-2 space-y-3">
@@ -100,10 +100,10 @@ export default function UGCInfoCard() {
               <strong className="text-[#07214a]">Journal Info &amp; Corrections (जानकारी व गलतियाँ):</strong>{" "}
               Receive review feedback, formatting corrections, and publication confirmation directly on Email or WhatsApp.
             </div>
-            <div className="flex flex-wrap gap-2 flex-shrink-0">
+            <div className="flex gap-2 w-full sm:w-auto flex-shrink-0">
               <a
                 href={emailCorrectionUrl}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0b3370] text-white text-xs font-semibold hover:bg-[#07214a] transition-colors"
+                className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg bg-[#0b3370] text-white text-xs font-semibold hover:bg-[#07214a] transition-colors"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -114,7 +114,7 @@ export default function UGCInfoCard() {
                 href={whatsappInfoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2f8a4b] text-white text-xs font-semibold hover:bg-[#236d3a] transition-colors"
+                className="flex-1 sm:flex-initial justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-lg bg-[#2f8a4b] text-white text-xs font-semibold hover:bg-[#236d3a] transition-colors"
               >
                 WhatsApp Us
               </a>
@@ -122,10 +122,10 @@ export default function UGCInfoCard() {
           </div>
 
           {/* CTA Buttons */}
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3">
             <Link
               href="/submit"
-              className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-white text-sm font-semibold"
+              className="btn-primary w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-3 sm:py-2.5 rounded-full text-white text-sm font-semibold"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -134,7 +134,7 @@ export default function UGCInfoCard() {
             </Link>
             <Link
               href="/watermark"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border-2 border-[#0b3370] text-[#0b3370] hover:bg-[#0b3370] hover:text-white transition-all text-sm font-semibold"
+              className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-3 sm:py-2.5 rounded-full border-2 border-[#0b3370] text-[#0b3370] hover:bg-[#0b3370] hover:text-white transition-all text-sm font-semibold"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -145,7 +145,7 @@ export default function UGCInfoCard() {
               href={SITE_CONFIG.googleFormUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-accent inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[#07214a] text-sm font-bold"
+              className="btn-accent w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-3 sm:py-2.5 rounded-full text-[#07214a] text-sm font-bold"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />

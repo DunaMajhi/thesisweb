@@ -158,29 +158,29 @@ export default function QuickLinks() {
         <h2 className="section-title text-2xl font-bold text-[#07214a]">Quick Links</h2>
         <p className="text-gray-500 text-sm mt-3">Everything you need for {SITE_CONFIG.shortName} submission &amp; publication</p>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {quickLinks.map((link, i) => {
           const cardContent = (
             <>
               {link.badge && (
-                <span className="absolute top-2 right-2 bg-[#d49a1a] text-[#07214a] text-[10px] font-bold px-2 py-0.5 rounded-full">
+                <span className="absolute top-2 right-2 bg-[#d49a1a] text-[#07214a] text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full">
                   {link.badge}
                 </span>
               )}
-              <div className="quick-link-icon w-14 h-14 rounded-full bg-blue-50 border border-blue-100 text-[#0b3370] flex items-center justify-center transition-all duration-200">
+              <div className="quick-link-icon w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-blue-50 border border-blue-100 text-[#0b3370] flex items-center justify-center transition-all duration-200 mt-1 sm:mt-0">
                 {link.icon}
               </div>
               <div>
-                <p className="font-semibold text-gray-800 text-sm leading-tight group-hover:text-[#0b3370] transition-colors">
+                <p className="font-semibold text-gray-800 text-xs sm:text-sm leading-tight group-hover:text-[#0b3370] transition-colors">
                   {link.title}
                 </p>
-                <p className="text-xs text-gray-500 mt-1 leading-snug">{link.desc}</p>
+                <p className="text-[11px] sm:text-xs text-gray-500 mt-1 leading-snug">{link.desc}</p>
               </div>
             </>
           );
 
           const className =
-            "quick-link-card group relative bg-white border border-gray-200 rounded-xl p-5 flex flex-col items-center text-center gap-3 cursor-pointer";
+            "quick-link-card group relative bg-white border border-gray-200 rounded-xl p-3.5 sm:p-5 flex flex-col items-center text-center gap-2 sm:gap-3 cursor-pointer";
 
           if (link.external) {
             return (

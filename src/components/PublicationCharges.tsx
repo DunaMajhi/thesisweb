@@ -17,20 +17,20 @@ export default function PublicationCharges() {
           {/* Ribbon */}
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0b3370] to-[#d49a1a]" />
 
-          <div className="p-7 pt-8">
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">🇮🇳</span>
-                <h3 className="font-bold text-[#07214a] text-lg">Indian Authors</h3>
+          <div className="p-5 sm:p-7 pt-7 sm:pt-8">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xl sm:text-2xl">🇮🇳</span>
+                <h3 className="font-bold text-[#07214a] text-base sm:text-lg">Indian Authors</h3>
               </div>
-              <span className="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">
+              <span className="bg-emerald-100 text-emerald-700 text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0">
                 Most Popular
               </span>
             </div>
             <p className="text-sm text-gray-500 mb-5">For authors from Indian institutions</p>
 
-            <div className="text-center py-5 border-y border-gray-100">
-              <p className="text-5xl font-black text-[#0b3370]">{SITE_CONFIG.indianFee}</p>
+            <div className="text-center py-4 sm:py-5 border-y border-gray-100">
+              <p className="text-4xl sm:text-5xl font-black text-[#0b3370]">{SITE_CONFIG.indianFee}</p>
               <p className="text-sm text-gray-400 mt-1">per paper</p>
             </div>
 
@@ -64,20 +64,20 @@ export default function PublicationCharges() {
         <div className="pricing-card bg-gradient-to-br from-[#07214a] to-[#0b3370] rounded-2xl overflow-hidden shadow-sm relative">
           <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#d49a1a] to-[#f2be38]" />
 
-          <div className="p-7 pt-8">
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">🌍</span>
-                <h3 className="font-bold text-white text-lg">Foreign Authors</h3>
+          <div className="p-5 sm:p-7 pt-7 sm:pt-8">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xl sm:text-2xl">🌍</span>
+                <h3 className="font-bold text-white text-base sm:text-lg">Foreign Authors</h3>
               </div>
-              <span className="bg-[#d49a1a]/20 text-[#f2be38] text-xs font-bold px-2.5 py-1 rounded-full border border-[#d49a1a]/40">
+              <span className="bg-[#d49a1a]/20 text-[#f2be38] text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full border border-[#d49a1a]/40 whitespace-nowrap flex-shrink-0">
                 International
               </span>
             </div>
             <p className="text-sm text-blue-200/80 mb-5">For authors outside India</p>
 
-            <div className="text-center py-5 border-y border-white/15">
-              <p className="text-5xl font-black text-[#f2be38]">{SITE_CONFIG.foreignFee}</p>
+            <div className="text-center py-4 sm:py-5 border-y border-white/15">
+              <p className="text-4xl sm:text-5xl font-black text-[#f2be38]">{SITE_CONFIG.foreignFee}</p>
               <p className="text-sm text-blue-200/70 mt-1">per paper (USD)</p>
             </div>
 

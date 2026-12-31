@@ -435,22 +435,22 @@ export default function SubmitPaperPage() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap justify-center gap-3">
+                  <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3">
                     <Link
                       href={`/status?id=${encodeURIComponent(submittedPaperId)}`}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0b3370] hover:bg-[#07214a] text-white text-sm font-semibold shadow-sm transition-colors"
+                      className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0b3370] hover:bg-[#07214a] text-white text-sm font-semibold shadow-sm transition-colors"
                     >
                       Track Paper Status
                     </Link>
                     <button
                       onClick={() => window.print()}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition-colors cursor-pointer"
+                      className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50 text-sm font-semibold transition-colors cursor-pointer"
                     >
                       Print Receipt
                     </button>
                     <button
                       onClick={resetForm}
-                      className="btn-accent inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-[#07214a] text-sm font-bold shadow-md cursor-pointer"
+                      className="btn-accent w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-[#07214a] text-sm font-bold shadow-md cursor-pointer"
                     >
                       Submit Another Paper
                     </button>
@@ -678,7 +678,7 @@ export default function SubmitPaperPage() {
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                           Upload Manuscript File (.doc / .docx) <span className="text-red-500">*</span>
                         </label>
-                        <div className="relative border-2 border-dashed border-gray-300 hover:border-[#0b3370] rounded-2xl p-6 text-center transition-colors bg-[#f8fafc] hover:bg-blue-50/40 cursor-pointer">
+                        <div className="relative border-2 border-dashed border-gray-300 hover:border-[#0b3370] rounded-2xl p-4 sm:p-6 text-center transition-colors bg-[#f8fafc] hover:bg-blue-50/40 cursor-pointer">
                           <input
                             id={fileInputId}
                             type="file"
@@ -693,8 +693,8 @@ export default function SubmitPaperPage() {
                               </svg>
                             </div>
                             {file ? (
-                              <div>
-                                <p className="font-semibold text-[#07214a] text-sm">{file.name}</p>
+                              <div className="max-w-full">
+                                <p className="font-semibold text-[#07214a] text-sm break-all">{file.name}</p>
                                 <p className="text-xs text-emerald-600 mt-0.5">
                                   {(file.size / (1024 * 1024)).toFixed(2)} MB • File Ready for Submission
                                 </p>
@@ -1085,7 +1085,7 @@ export default function SubmitPaperPage() {
                           </button>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className="px-4 py-2.5 bg-blue-50 rounded-xl font-mono font-bold text-[#07214a] border border-blue-200 select-none tracking-widest text-center text-sm">
+                          <div className="px-3.5 sm:px-4 py-2.5 bg-blue-50 rounded-xl font-mono font-bold text-[#07214a] border border-blue-200 select-none tracking-widest text-center text-sm flex-shrink-0">
                             {captchaNums.a} + {captchaNums.b} =
                           </div>
                           <input
@@ -1094,7 +1094,7 @@ export default function SubmitPaperPage() {
                             value={captchaInput}
                             onChange={(e) => setCaptchaInput(e.target.value)}
                             placeholder="Ans"
-                            className="w-28 px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 font-mono text-center focus:outline-none focus:border-[#0b3370] transition-all bg-white"
+                            className="flex-1 sm:flex-none sm:w-28 min-w-0 px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-800 font-mono text-center focus:outline-none focus:border-[#0b3370] transition-all bg-white"
                           />
                         </div>
                       </div>

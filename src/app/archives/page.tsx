@@ -199,7 +199,7 @@ function ArchivesInner() {
                             href={paper.published_pdf_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-xs font-semibold"
+                            className="btn-primary w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-lg text-white text-xs font-semibold"
                           >
                             Download Watermarked PDF
                           </a>
@@ -209,12 +209,12 @@ function ArchivesInner() {
                             href={paper.certificate_pdf_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="btn-accent inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[#07214a] text-xs font-bold"
+                            className="btn-accent w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-lg text-[#07214a] text-xs font-bold"
                           >
                             View Certificate
                           </a>
                         )}
-                        <span className="text-[11px] text-gray-400 ml-auto">
+                        <span className="text-[11px] text-gray-400 w-full sm:w-auto sm:ml-auto break-words">
                           Keywords: {paper.keywords}
                         </span>
                       </div>

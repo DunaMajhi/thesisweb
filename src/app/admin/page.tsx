@@ -146,6 +146,11 @@ export default function AdminDashboardPage() {
     setFinalPdfFile(null);
     setActionError(null);
     setActionSuccess(null);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setTimeout(() => {
+        document.getElementById("admin-detail-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
   };
 
   const handleDownloadManuscript = async (paper: PaperRecord) => {
@@ -510,13 +515,13 @@ export default function AdminDashboardPage() {
             </Link>
             <button
               onClick={loadPapers}
-              className="px-3 py-1.5 rounded-lg bg-[#d49a1a] hover:bg-[#e8b42a] text-[#07214a] text-xs font-bold cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#d49a1a] hover:bg-[#e8b42a] text-[#07214a] text-[11px] sm:text-xs font-bold cursor-pointer"
             >
               Refresh
             </button>
             <button
               onClick={handleLogout}
-              className="px-3 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white text-xs font-semibold cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white text-[11px] sm:text-xs font-semibold cursor-pointer"
             >
               Logout
             </button>
@@ -651,7 +656,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Right Panel: Review / Notify / Watermark & Publish */}
-          <div className="lg:sticky lg:top-20">
+          <div id="admin-detail-panel" className="lg:sticky lg:top-20">
             {!selected ? (
               <div className="bg-white rounded-2xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">
                 Select any submission from the list to review, download `.doc/.docx`, send corrections via WhatsApp/Email, or watermark &amp; publish.
@@ -674,7 +679,7 @@ export default function AdminDashboardPage() {
                   </button>
                 </div>
 
-                <div className="p-5 space-y-5 max-h-[calc(100vh-150px)] overflow-y-auto">
+                <div className="p-4 sm:p-5 space-y-5 lg:max-h-[calc(100vh-150px)] lg:overflow-y-auto">
                   {actionError && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2.5 rounded-xl text-xs">
                       {actionError}
